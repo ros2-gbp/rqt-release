@@ -1,12 +1,12 @@
 <package format="2">
   <name>rqt_gui_cpp</name>
-  <version>2.0.5</version>
+  <version>2.1.0</version>
   <description>rqt_gui_cpp enables GUI plugins to use the C++ client library for ROS.</description>
 
   <maintainer email="dharini@openrobotics.org">Dharini Dutia</maintainer>
 
   <license>BSD</license>
-  <url type="website">http://ros.org/wiki/rqt_gui_cpp</url>
+  <url type="website">https://docs.ros.org/en/rolling/p/rqt_gui_cpp/</url>
   <url type="repository">https://github.com/ros-visualization/rqt</url>
   <url type="bugtracker">https://github.com/ros-visualization/rqt/issues</url>
 
@@ -24,11 +24,15 @@
   <exec_depend version_gte="0.3.0">qt_gui_cpp</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>pluginlib</test_depend>
+  <test_depend>rqt_gui</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
     <qt_gui plugin="${prefix}/plugin.xml"/>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
   </export>
 </package>
