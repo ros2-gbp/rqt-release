@@ -1,18 +1,18 @@
-# rqt
+# rqt_gui
 
-`rqt` is a graphical tool for ROS 2 made of plugins: a node graph, a topic monitor, a plot, a console, and many more.
-Several plugins can be docked in one window and their arrangement saved as a perspective.
+`rqt_gui` provides the main window of [rqt](https://docs.ros.org/en/rolling/p/rqt/), the graphical tool for ROS 2 made of plugins.
 
 ![rqt with two plugins](https://raw.githubusercontent.com/ros-visualization/rqt/rolling/rqt_gui/doc/images/overview.png)
 
-This repository contains the framework:
+```console
+$ rqt
+```
 
-| Package | Documentation |
-|---|---|
-| `rqt` | [Overview of the packages](https://docs.ros.org/en/rolling/p/rqt/) |
-| `rqt_gui` | [Using rqt](https://docs.ros.org/en/rolling/p/rqt_gui/): main window, perspectives, command line |
-| `rqt_gui_py` | [Writing a Python plugin](https://docs.ros.org/en/rolling/p/rqt_gui_py/) |
-| `rqt_gui_cpp` | [Writing a C++ plugin](https://docs.ros.org/en/rolling/p/rqt_gui_cpp/) |
-| `rqt_py_common` | [Helpers for Python plugins](https://docs.ros.org/en/rolling/p/rqt_py_common/) |
+Using `rqt_gui` with several plugins has these advantages:
 
-The plugins are in other repositories, and the `rqt_common_plugins` package installs the usual ones.
+- several plugins can be docked into a single window;
+- the layout can be arranged freely;
+- each plugin can be taken out of the window and float on its own;
+- the arrangement, called a perspective, is restored the next time.
+
+See the [documentation](https://docs.ros.org/en/rolling/p/rqt_gui/) for the user guide and tutorials.
