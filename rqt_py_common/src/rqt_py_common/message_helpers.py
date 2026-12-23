@@ -29,8 +29,12 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 # Author: Michael Lautman
+import functools
 import importlib
+import os
+import re
 
+from ament_index_python import get_package_share_directory
 from ament_index_python import get_resource
 from ament_index_python import get_resources
 
@@ -337,11 +341,37 @@ def get_action_class(action_type):
     return class_val
 
 
+# The IDL names of the basic types that have another name in .msg files
+_IDL_TO_MSG_TYPE_NAMES = {
+    'boolean': 'bool',
+    'octet': 'byte',
+    'float': 'float32',
+    'double': 'float64',
+}
+# One of these names, alone or in an array like double[9] or sequence<double>,
+# but not as a part of another name, like float32 or my_msgs/double
+_IDL_TYPE_NAME_RE = re.compile(r'(?<![\w/])(boolean|octet|float|double)(?![\w/])')
+
+
+def get_msg_type_name(type_name):
+    """
+    Get the name of a field type as in a .msg file, from its IDL name.
+
+    The Python classes of the messages give the IDL names of the types, like ``double``.
+    This gives the name used in .msg files and by ``ros2 interface show``, like ``float64``.
+    It also works for arrays and sequences: ``sequence<double>`` gives ``sequence<float64>``.
+
+    :param type_name: The IDL name of the type, like ``double[9]``.
+    :return: The name of the type in .msg files, like ``float64[9]``.
+    """
+    return _IDL_TYPE_NAME_RE.sub(lambda match: _IDL_TO_MSG_TYPE_NAMES[match.group(1)], type_name)
+
+
 def get_message_text_from_class(msg_class):
     """Get a string representation of the message class."""
     msg_slot_dict = msg_class.get_fields_and_field_types()
     return ''.join(
-        [f'{slot_type} {slot_name}\n' for
+        [f'{get_msg_type_name(slot_type)} {slot_name}\n' for
             slot_name, slot_type in msg_slot_dict.items()])
 
 
@@ -350,11 +380,11 @@ def get_service_text_from_class(srv_class):
     srv_slot_dict_req = srv_class.Request.get_fields_and_field_types()
     srv_slot_dict_res = srv_class.Response.get_fields_and_field_types()
     srv_txt = [
-        f'{slot_type} {slot_name}\n' for
+        f'{get_msg_type_name(slot_type)} {slot_name}\n' for
         slot_name, slot_type in srv_slot_dict_req.items()]
     srv_txt.extend(['---\n'])
     srv_txt.extend([
-        f'{slot_type} {slot_name}\n' for
+        f'{get_msg_type_name(slot_type)} {slot_name}\n' for
         slot_name, slot_type in srv_slot_dict_res.items()])
     return ''.join(srv_txt)
 
@@ -365,14 +395,96 @@ def get_action_text_from_class(action_class):
     action_slot_dict_res = action_class.Result.get_fields_and_field_types()
     action_slot_dict_feedback = action_class.Feedback.get_fields_and_field_types()
     action_txt = [
-        f'{slot_type} {slot_name}\n' for
+        f'{get_msg_type_name(slot_type)} {slot_name}\n' for
         slot_name, slot_type in action_slot_dict_goal.items()]
     action_txt.extend(['---\n'])
     action_txt.extend([
-        f'{slot_type} {slot_name}\n' for
+        f'{get_msg_type_name(slot_type)} {slot_name}\n' for
         slot_name, slot_type in action_slot_dict_res.items()])
     action_txt.extend(['---\n'])
     action_txt.extend([
-        f'{slot_type} {slot_name}\n' for
+        f'{get_msg_type_name(slot_type)} {slot_name}\n' for
         slot_name, slot_type in action_slot_dict_feedback.items()])
     return ''.join(action_txt)
+
+
+def _get_constant_type_name(constant_type):
+    """Get the IDL type name of a constant, such as ``int8`` or ``string``."""
+    # Imported here so that rosidl_parser is only loaded when constants are requested
+    from rosidl_parser.definition import AbstractWString
+    from rosidl_parser.definition import BasicType
+
+    if isinstance(constant_type, BasicType):
+        return get_msg_type_name(constant_type.typename)
+    # The parser gives string constants a bounded type whose maximum size is the
+    # length of the value, so the bound is not part of the declared type
+    if isinstance(constant_type, AbstractWString):
+        return 'wstring'
+    return 'string'
+
+
+@functools.lru_cache(maxsize=None)
+def _get_constant_types(msg_class):
+    """
+    Get the types of the constants of a message class from its IDL file.
+
+    :param msg_class: The message class.
+    :returns: A dictionary mapping each constant name to its IDL type name. The
+        dictionary is empty if the IDL file of the interface cannot be found or parsed.
+    """
+    logger = logging.get_logger('get_message_constants_from_class')
+    # For example, 'std_msgs.msg._header' and 'Header', or 'example_interfaces.srv._add_two_ints'
+    # and 'AddTwoInts_Request', whose IDL file is 'srv/AddTwoInts.idl'.
+    module_parts = msg_class.__module__.split('.')
+    if len(module_parts) < 2:
+        return {}
+    package_name, subfolder = module_parts[0], module_parts[1]
+    interface_name = msg_class.__name__.split('_')[0]
+    try:
+        from rosidl_parser.definition import Action
+        from rosidl_parser.definition import IdlLocator
+        from rosidl_parser.definition import Message
+        from rosidl_parser.definition import Service
+        from rosidl_parser.parser import parse_idl_file
+
+        share_directory = get_package_share_directory(package_name)
+        idl_path = os.path.join(subfolder, f'{interface_name}.idl')
+        if not os.path.isfile(os.path.join(share_directory, idl_path)):
+            return {}
+        idl_file = parse_idl_file(IdlLocator(share_directory, idl_path))
+    except Exception as e:  # noqa: B902
+        logger.debug(f'Could not read the constant types of {msg_class.__name__}: {e}')
+        return {}
+
+    # Messages defined in the file, including the parts of services and actions
+    messages = list(idl_file.content.get_elements_of_type(Message))
+    for service in idl_file.content.get_elements_of_type(Service):
+        messages += [service.request_message, service.response_message]
+    for action in idl_file.content.get_elements_of_type(Action):
+        messages += [action.goal, action.result, action.feedback]
+    for message in messages:
+        if message.structure.namespaced_type.name == msg_class.__name__:
+            return {
+                constant.name: _get_constant_type_name(constant.type)
+                for constant in message.constants}
+    return {}
+
+
+def get_message_constants_from_class(msg_class):
+    """
+    Get the constants defined in a message.
+
+    :param msg_class: The message class, or an instance of it.
+    :returns: A list of ``(type, name, value)`` tuples, in the order in which the
+        constants are defined. The type is the IDL type name, such as ``int8`` or
+        ``string``, or an empty string if it cannot be determined.
+    """
+    if not isinstance(msg_class, type):
+        msg_class = type(msg_class)
+    # The generated metaclass stores the constants in a private dictionary
+    metaclass = type(msg_class)
+    constants = getattr(metaclass, f'_{metaclass.__name__.lstrip("_")}__constants', None)
+    if not constants:
+        return []
+    types = _get_constant_types(msg_class)
+    return [(types.get(name, ''), name, value) for name, value in constants.items()]
