@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(rqt_py_common)
 
-# Load catkin and all dependencies required for this package
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
 
@@ -26,6 +25,7 @@ if(BUILD_TESTING)
   rosidl_generate_interfaces(${PROJECT_NAME}
     test/msg/Val.msg
     test/msg/ArrayVal.msg
+    test/msg/Constants.msg
     test/srv/AddTwoInts.srv
     SKIP_INSTALL)
   # setup fake ament index
@@ -37,6 +37,7 @@ if(BUILD_TESTING)
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ament_index/share/ament_index/resource_index/rosidl_interfaces/${PROJECT_NAME}"
     "msg/Val.msg\n"
     "msg/ArrayVal.msg\n"
+    "msg/Constants.msg\n"
     "srv/AddTwoInts.srv")
   set(PROJECT_NAME ${_PROJECT_NAME})
 
