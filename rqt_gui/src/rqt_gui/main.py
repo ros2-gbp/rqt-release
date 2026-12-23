@@ -33,29 +33,32 @@ import sys
 
 from qt_gui.main import Main as Base
 from qt_gui.ros_package_helper import get_package_path
-import rclpy
+import rclpy.utilities
 
 
 class Main(Base):
 
     def __init__(self, filename=None, settings_filename='rqt_gui'):
         qtgui_path = get_package_path('qt_gui')
-        super(Main, self).__init__(
+        super().__init__(
             qtgui_path, invoked_filename=filename, settings_filename=settings_filename)
+        self._ros_init_argv = None
 
     def main(self, argv=None, standalone=None, plugin_argument_provider=None):
         if argv is None:
             argv = sys.argv
+        orig_argv = list(argv)
 
-        # ignore ROS specific remapping arguments
-        argv = rclpy.utilities.remove_ros_args(args=argv)
+        argv = rclpy.utilities.remove_ros_args(argv)
+        self._ros_init_argv = orig_argv
+
         help_text = """<p><b>rqt</b> is a GUI framework that is able to load various plug-in tools
 as dockable windows. There are currently no plug-ins selected. To add plug-ins, select items from
 the <b>Plugins</b> menu.</p>
 <p>You may also save a particular arrangement of plug-ins as a <i>perspective</i> using the
 <b>Perspectives</b> menu.
 """
-        return super(Main, self).main(
+        return super().main(
             argv,
             standalone=standalone,
             plugin_argument_provider=plugin_argument_provider,
@@ -63,7 +66,10 @@ the <b>Plugins</b> menu.</p>
 
     def create_application(self, argv):
         from python_qt_binding.QtGui import QIcon
-        app = super(Main, self).create_application(argv)
+        app = super().create_application(argv)
+        if self._ros_init_argv is not None:
+            # Pass ROS CLI args to RQt plugins' rclpy.init() and rclcpp::init()
+            app.setProperty('__ros_init_argv', self._ros_init_argv)
         rqt_gui_path = get_package_path('rqt_gui')
         logo = os.path.join(rqt_gui_path, 'share', 'rqt_gui', 'resource', 'rqt.png')
         icon = QIcon(logo)
@@ -82,7 +88,7 @@ the <b>Plugins</b> menu.</p>
             RospkgPluginProvider('rqt_gui', 'rqt_gui_py::PluginProvider')))
 
     def _add_reload_paths(self, reload_importer):
-        super(Main, self)._add_reload_paths(reload_importer)
+        super()._add_reload_paths(reload_importer)
         reload_importer.add_reload_path(os.path.join(os.path.dirname(__file__), *('..',) * 4))
 
 

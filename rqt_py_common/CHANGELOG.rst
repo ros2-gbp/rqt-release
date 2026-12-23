@@ -2,14 +2,78 @@
 Changelog for package rqt_py_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1.9.3 (2025-10-22)
+2.1.0 (2026-12-23)
+------------------
+* Add rosdoc2 documentation for rqt_py_common (`#382 <https://github.com/ros-visualization/rqt/issues/382>`_)
+  Add an overview and the rosdoc2 config, point the website, repository
+  and bugtracker URLs to the right places, and fix docstrings that broke
+  the API reference.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* rqt_py_common: generate the Constants IDL in the test instead of reading the build tree (`#383 <https://github.com/ros-visualization/rqt/issues/383>`_)
+  test_get_message_constants_types_from_idl found the IDL through
+  rqt_py_common_test_interfaces.__file_\_ and the colcon build-tree layout. Generate it
+  from test/msg/Constants.msg with rosidl_adapter into a temporary share directory, so
+  the test does not depend on how the test interfaces are built.
+* Use the .msg names of the types in the message text (`#374 <https://github.com/ros-visualization/rqt/issues/374>`_)
+  The Python classes give the IDL names, like double for float64. Add
+  get_msg_type_name() and use it in the text of messages, services and
+  actions, and in the types of the constants.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix Expand Selected in MessageTreeWidget (`#375 <https://github.com/ros-visualization/rqt/issues/375>`_)
+  QModelIndex.child() doesn't exist in Qt 6, and it only expanded the
+  first child of each level: go through all the children.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add get_message_constants_from_class to message_helpers (`#371 <https://github.com/ros-visualization/rqt/issues/371>`_)
+* Contributors: Alejandro Hernández Cordero, Isaac, Michael Carroll
+
+2.0.5 (2026-10-22)
+------------------
+* Added missing depencencies to package.xml (`#370 <https://github.com/ros-visualization/rqt/issues/370>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.4 (2026-09-14)
+------------------
+* Removed Qt5 (`#369 <https://github.com/ros-visualization/rqt/issues/369>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.3 (2026-09-04)
 ------------------
 
-1.9.2 (2025-10-17)
+2.0.2 (2026-07-30)
 ------------------
 
-1.9.1 (2025-10-09)
+2.0.1 (2026-06-18)
 ------------------
+* Use logger.warning(), f-string , super() and Qt6 fixes (`#354 <https://github.com/ros-visualization/rqt/issues/354>`_)
+* Removed deprecated static method get_full_grn (`#348 <https://github.com/ros-visualization/rqt/issues/348>`_)
+* Removed dead code (`#349 <https://github.com/ros-visualization/rqt/issues/349>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.0 (2026-05-06)
+------------------
+* Cleanup headers (`#347 <https://github.com/ros-visualization/rqt/issues/347>`_)
+* Contributors: Alejandro Hernández Cordero
+
+1.10.4 (2026-04-24)
+-------------------
+* Use qt-base-dev / libqtwidgets (`#345 <https://github.com/ros-visualization/rqt/issues/345>`_)
+* Contributors: Shane Loretz
+
+1.10.3 (2026-04-13)
+-------------------
+* Support Qt6 (`#339 <https://github.com/ros-visualization/rqt/issues/339>`_)
+* Contributors: Alejandro Hernández Cordero
+
+1.10.2 (2025-10-17)
+-------------------
+
+1.10.1 (2025-10-09)
+-------------------
+* fix compile with qt6 (`#321 <https://github.com/ros-visualization/rqt/issues/321>`_)
+* Contributors: mosfet80
+
+1.10.0 (2025-04-28)
+-------------------
 
 1.9.0 (2025-02-02)
 ------------------

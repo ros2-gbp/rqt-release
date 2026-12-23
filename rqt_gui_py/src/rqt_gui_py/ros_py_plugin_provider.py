@@ -31,6 +31,7 @@
 import os
 
 from python_qt_binding.QtCore import qDebug, qWarning
+from python_qt_binding.QtWidgets import QApplication
 from qt_gui.composite_plugin_provider import CompositePluginProvider
 
 import rclpy
@@ -42,7 +43,7 @@ from rqt_gui_py.rclpy_spinner import RclpySpinner
 class RosPyPluginProvider(CompositePluginProvider):
 
     def __init__(self):
-        super(RosPyPluginProvider, self).__init__(
+        super().__init__(
             [RospkgPluginProvider('rqt_gui', 'rqt_gui_py::Plugin')])
         self.setObjectName('RosPyPluginProvider')
         self._node_initialized = False
@@ -54,7 +55,7 @@ class RosPyPluginProvider(CompositePluginProvider):
         qDebug('Shutting down RosPyPluginProvider')
         if self._spinner:
             self._spinner.quit()
-            joined = self._spinner.wait(msecs=self._shutdown_timeout)
+            joined = self._spinner.wait(self._shutdown_timeout)
             if not joined:
                 qWarning('Timed out attempting to join the RclpySpinner thread')
                 return
@@ -66,18 +67,25 @@ class RosPyPluginProvider(CompositePluginProvider):
         self._init_node()
         ros_plugin_context = Ros2PluginContext(handler=plugin_context._handler, node=self._node)
 
-        return super(RosPyPluginProvider, self).load(plugin_id, ros_plugin_context)
+        return super().load(plugin_id, ros_plugin_context)
 
     def unload(self, plugin_instance):
-        return super(RosPyPluginProvider, self).unload(plugin_instance)
+        return super().unload(plugin_instance)
 
     def _init_node(self):
         # initialize node once
         if not self._node_initialized:
-            name = 'rqt_gui_py_node_%d' % os.getpid()
-            qDebug('RosPyPluginProvider._init_node() initialize ROS node "%s"' % name)
+            name = f'rqt_gui_py_node_{os.getpid()}'
+            qDebug(f'RosPyPluginProvider._init_node() initialize ROS node "{name}"')
             if not rclpy.ok():
-                rclpy.init()
+                # Read ROS CLI args passed from rqt_gui.Main
+                argv = None
+                app = QApplication.instance()
+                if app is not None:
+                    prop = app.property('__ros_init_argv')
+                    if prop:
+                        argv = prop
+                rclpy.init(args=argv)
             self._node = rclpy.create_node(name)
             self._spinner = RclpySpinner(self._node)
             self._spinner.start()

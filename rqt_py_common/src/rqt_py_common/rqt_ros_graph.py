@@ -31,53 +31,11 @@
 #
 # Author: Isaac Saito
 
-from __future__ import division
-
 from python_qt_binding.QtCore import Qt
 
 
 class RqtRosGraph(object):
     DELIM_GRN = '/'
-
-    @staticmethod
-    def get_full_grn(model_index):
-        """
-        Create full path format of GRN.
-
-        @deprecated: Not completed.
-
-        Create full path format of GRN (Graph Resource Names, see
-        http://www.ros.org/wiki/Names). Build GRN by recursively transcending
-        parents & children of a given QModelIndex instance.
-
-        A complete example of GRN: /wide_stereo/left/image_color/compressed
-
-        Upon its very 1st call, the argument is the index where user clicks on
-        on the view object (here QTreeView is used but should work with other
-        View too. Not tested yet though). str_grn can be 0-length string.
-
-        :type model_index: QModelIndex
-        :type str_grn: str
-        :param str_grn: This could be an incomplete or a complete GRN format.
-        :rtype: str
-        """
-        children_grn_list = RqtRosGraph.get_lower_grn_dfs(model_index)
-        parent_data = model_index.data()
-        if parent_data is None:  # model_index is 1st-order node of a tree.
-            upper_grn = RqtRosGraph.get_upper_grn(model_index, '')
-            grn_list = []
-            for child_grn in children_grn_list:
-                grn_full = upper_grn + child_grn
-                grn_list.append(grn_full)
-        else:
-            grn_list = children_grn_list
-
-        # Create a string where namespace is delimited by slash.
-        grn = ''
-        for s in grn_list:
-            grn += RqtRosGraph.DELIM_GRN + s
-
-        return grn
 
     @staticmethod
     def get_lower_grn_dfs(model_index, grn_prev=''):
@@ -86,30 +44,28 @@ class RqtRosGraph(object):
 
         Partial means that this method returns names under current level.
 
-        Ex. Consider a tree like this:
+        Ex. Consider a tree like this::
 
-        Root
-         |--TopitemA
-         |    |--1
-         |      |--2
-         |        |--3
-         |          |--4
-         |          |--5
-         |            |--6
-         |            |--7
-         |--TopitemB
+            Root
+             |--TopitemA
+             |    |--1
+             |      |--2
+             |        |--3
+             |          |--4
+             |          |--5
+             |            |--6
+             |            |--7
+             |--TopitemB
 
-        Re-formatted in GRN (omitting root):
+        Re-formatted in GRN (omitting root)::
 
-          TopitemA/1/2/3/4
-          TopitemA/1/2/3/5/6
-          TopitemA/1/2/3/5/7
-          TopitemB
+              TopitemA/1/2/3/4
+              TopitemA/1/2/3/5/6
+              TopitemA/1/2/3/5/7
+              TopitemB
 
-         Might not be obvious from tree representation but there are 4 nodes as
-         GRN form suggests.
-
-         (doc from here TBD)
+        Might not be obvious from tree representation but there are 4 nodes as
+        GRN form suggests.
 
         :type model_index: QModelIndex
         :type grn_prev: str
@@ -120,7 +76,7 @@ class RqtRosGraph(object):
         while True:  # Loop per child.
             grn_curr = grn_prev + RqtRosGraph.DELIM_GRN + \
                 str(model_index.data())
-            child_qmindex = model_index.child(i_child, 0)
+            child_qmindex = model_index.model().index(i_child, 0, model_index)
 
             if (not child_qmindex.isValid()):
                 if i_child == 0:
@@ -142,9 +98,9 @@ class RqtRosGraph(object):
 
     @staticmethod
     def get_upper_grn(model_index, str_grn):
-        if model_index.data(Qt.DisplayRole) is None:
+        if model_index.data(Qt.ItemDataRole.DisplayRole) is None:
             return str_grn
         str_grn = (RqtRosGraph.DELIM_GRN +
-                   str(model_index.data(Qt.DisplayRole)) +
+                   str(model_index.data(Qt.ItemDataRole.DisplayRole)) +
                    str_grn)
         return RqtRosGraph.get_upper_grn(model_index.parent(), str_grn)

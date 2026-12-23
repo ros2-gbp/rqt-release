@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011, Dirk Thomas, TU Darmstadt
+ * Copyright (c) 2026, Open Source Robotics Foundation, Inc.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -30,14 +30,63 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef RQT_GUI_CPP__PLUGIN_H_
-#define RQT_GUI_CPP__PLUGIN_H_
+#include <gtest/gtest.h>
 
-// *INDENT-OFF* (prevent uncrustify from adding indention below)
-#warning Including header <rqt_gui_cpp/plugin.h> is deprecated, \
-include <rqt_gui_cpp/plugin.hpp> instead.
+#include <memory>
 
-// *INDENT-ON*
-#include "./plugin.hpp"
+#include <rclcpp/rclcpp.hpp>
+#include <rqt_gui_cpp/plugin.hpp>
 
-#endif  // RQT_GUI_CPP__PLUGIN_H_
+namespace
+{
+
+// Minimal concrete plugin used to exercise the rqt_gui_cpp::Plugin base class.
+// It exposes the protected node_ member so the test can verify passInNode().
+class TestPlugin
+  : public rqt_gui_cpp::Plugin
+{
+public:
+  rclcpp::Node::SharedPtr node() const
+  {
+    return node_;
+  }
+};
+
+}  // namespace
+
+class PluginTest
+  : public ::testing::Test
+{
+protected:
+  void SetUp() override
+  {
+    rclcpp::init(0, nullptr);
+  }
+
+  void TearDown() override
+  {
+    rclcpp::shutdown();
+  }
+};
+
+TEST_F(PluginTest, node_is_null_before_pass_in_node)
+{
+  TestPlugin plugin;
+  EXPECT_EQ(plugin.node(), nullptr);
+}
+
+TEST_F(PluginTest, pass_in_node_stores_the_node)
+{
+  TestPlugin plugin;
+  auto node = std::make_shared<rclcpp::Node>("test_rqt_gui_cpp_plugin");
+
+  plugin.passInNode(node);
+
+  EXPECT_EQ(plugin.node(), node);
+}
+
+TEST_F(PluginTest, shutdown_plugin_is_safe_to_call)
+{
+  TestPlugin plugin;
+  EXPECT_NO_THROW(plugin.shutdownPlugin());
+}

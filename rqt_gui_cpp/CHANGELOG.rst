@@ -2,17 +2,81 @@
 Changelog for package rqt_gui_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1.9.3 (2025-10-22)
+2.1.0 (2026-12-23)
 ------------------
-* granular rclcpp includes (`#363 <https://github.com/ros-visualization/rqt/issues/363>`_) (`#365 <https://github.com/ros-visualization/rqt/issues/365>`_)
-* fix: include unistd.h for getpid (`#341 <https://github.com/ros-visualization/rqt/issues/341>`_) (`#342 <https://github.com/ros-visualization/rqt/issues/342>`_)
-* Contributors: mergify[bot]
+* Isolate the rqt settings file in the rqt_gui tests on Windows (`#387 <https://github.com/ros-visualization/rqt/issues/387>`_)
+  The rqt_gui_py and rqt_gui_cpp tests point XDG_CONFIG_HOME at a
+  temporary directory so that each run starts without saved settings.
+  QSettings ignores XDG_CONFIG_HOME on Windows, so all runs there shared
+  one settings file. The plugins loaded by
+  _test_cb_runtime_plugins_get_ros_params were saved at exit and restored
+  by the next run, which made the test fail with "loaded early by rqt_gui"
+  when it was run more than once, as the repeated nightly jobs do.
+  Explicitly redirect the QSettings path to the temporary directory.
+  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
+* Add a tutorial to write a C++ rqt plugin (`#380 <https://github.com/ros-visualization/rqt/issues/380>`_)
+  Add a step-by-step tutorial to write, build and run a C++ plugin,
+  verified by running it. Add the rosdoc2 config, point the website URL to
+  docs.ros.org and remove the ROS 1 mainpage and references.
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix passing ROS args to plugins (both C++ and Python) (`#372 <https://github.com/ros-visualization/rqt/issues/372>`_)
+* Contributors: Alejandro Hernández Cordero, Chris Lalancette, Martin Pecka
 
-1.9.2 (2025-10-17)
+2.0.5 (2026-10-22)
 ------------------
 
-1.9.1 (2025-10-09)
+2.0.4 (2026-09-14)
 ------------------
+* Removed Qt5 (`#369 <https://github.com/ros-visualization/rqt/issues/369>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.3 (2026-09-04)
+------------------
+* Removed Qt5 support (`#368 <https://github.com/ros-visualization/rqt/issues/368>`_)
+* granular rclcpp includes (`#363 <https://github.com/ros-visualization/rqt/issues/363>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.2 (2026-07-30)
+------------------
+* Added unit test for Plufin base class (`#362 <https://github.com/ros-visualization/rqt/issues/362>`_)
+* fix ROSspinThread shutdown data race and prune unloaded instances (`#361 <https://github.com/ros-visualization/rqt/issues/361>`_)
+* drop redundant instance\_ member (`#360 <https://github.com/ros-visualization/rqt/issues/360>`_)
+* Move implementation from hpp to cpp (`#359 <https://github.com/ros-visualization/rqt/issues/359>`_)
+* modernize to cpp20 (`#358 <https://github.com/ros-visualization/rqt/issues/358>`_)
+* Contributors: Alejandro Hernández Cordero
+
+2.0.1 (2026-06-18)
+------------------
+
+2.0.0 (2026-05-06)
+------------------
+* Cleanup headers (`#347 <https://github.com/ros-visualization/rqt/issues/347>`_)
+* Contributors: Alejandro Hernández Cordero
+
+1.10.4 (2026-04-24)
+-------------------
+* Use qt-base-dev / libqtwidgets (`#345 <https://github.com/ros-visualization/rqt/issues/345>`_)
+* fix: include unistd.h for getpid (`#341 <https://github.com/ros-visualization/rqt/issues/341>`_)
+* Contributors: Daisuke Nishimatsu, Shane Loretz
+
+1.10.3 (2026-04-13)
+-------------------
+* Support Qt6 (`#339 <https://github.com/ros-visualization/rqt/issues/339>`_)
+* Removed deprecated header (`#340 <https://github.com/ros-visualization/rqt/issues/340>`_)
+* Use qt6 as the default dependency from rosdep (`#337 <https://github.com/ros-visualization/rqt/issues/337>`_)
+* Contributors: Alejandro Hernández Cordero
+
+1.10.2 (2025-10-17)
+-------------------
+
+1.10.1 (2025-10-09)
+-------------------
+* fix compile with qt6 (`#321 <https://github.com/ros-visualization/rqt/issues/321>`_)
+* Contributors: mosfet80
+
+1.10.0 (2025-04-28)
+-------------------
 
 1.9.0 (2025-02-02)
 ------------------

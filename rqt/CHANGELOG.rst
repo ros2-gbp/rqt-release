@@ -2,18 +2,51 @@
 Changelog for package rqt
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1.9.3 (2025-10-22)
+2.1.0 (2026-12-23)
 ------------------
-* fix setuptools deprecations (`#334 <https://github.com/ros-visualization/rqt/issues/334>`_) (`#335 <https://github.com/ros-visualization/rqt/issues/335>`_)
-* Contributors: mergify[bot]
+* Add rosdoc2 documentation for rqt (`#378 <https://github.com/ros-visualization/rqt/issues/378>`_)
+  Add an overview of the rqt packages, a README for the repository, the
+  rosdoc2 config, and point the website URL to docs.ros.org.
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero
 
-1.9.2 (2025-10-17)
+2.0.5 (2026-10-22)
 ------------------
-* fix setuptools deprecations (`#329 <https://github.com/ros-visualization/rqt/issues/329>`_) (`#330 <https://github.com/ros-visualization/rqt/issues/330>`_)
-* Contributors: mergify[bot]
 
-1.9.1 (2025-10-09)
+2.0.4 (2026-09-14)
 ------------------
+
+2.0.3 (2026-09-04)
+------------------
+
+2.0.2 (2026-07-30)
+------------------
+
+2.0.1 (2026-06-18)
+------------------
+
+2.0.0 (2026-05-06)
+------------------
+
+1.10.4 (2026-04-24)
+-------------------
+
+1.10.3 (2026-04-13)
+-------------------
+* fix setuptools deprecations (`#334 <https://github.com/ros-visualization/rqt/issues/334>`_)
+* Contributors: mosfet80
+
+1.10.2 (2025-10-17)
+-------------------
+* fix setuptools deprecations (`#329 <https://github.com/ros-visualization/rqt/issues/329>`_)
+* Contributors: mosfet80
+
+1.10.1 (2025-10-09)
+-------------------
+
+1.10.0 (2025-04-28)
+-------------------
 
 1.9.0 (2025-02-02)
 ------------------

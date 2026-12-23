@@ -52,28 +52,18 @@ class Plugin
   : public qt_gui_cpp::Plugin
 {
 public:
-  Plugin()
-  : qt_gui_cpp::Plugin()
-  {}
+  Plugin();
 
   /**
    * Shutdown and clean up the plugin before unloading.
    * I.e. unregister subscribers and stop timers.
    */
-  virtual void shutdownPlugin()
-  {}
+  void shutdownPlugin() override;
 
-  virtual void passInNode(std::shared_ptr<rclcpp::Node> node)
-  {
-    node_ = node;
-  }
+  virtual void passInNode(std::shared_ptr<rclcpp::Node> node);
 
 protected:
   rclcpp::Node::SharedPtr node_;
-
-private:
-  void onInit()
-  {}
 };
 }  // namespace rqt_gui_cpp
 
